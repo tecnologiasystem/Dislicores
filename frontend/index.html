@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dislicores - Sistema de Gestión</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <div id="app">
+        <header>
+            <div class="container">
+                <h1>Dislicores</h1>
+                <nav>
+                    <a href="/">Inicio</a>
+                    <a href="/campaigns">Campañas</a>
+                    <a href="/contacts">Contactos</a>
+                    <a href="/calls">Llamadas</a>
+                    <a href="/docs" target="_blank">API Docs</a>
+                </nav>
+            </div>
+        </header>
+        
+        <main class="container">
+            <section id="content">
+                <h2>Bienvenido al Sistema de Gestión de Dislicores</h2>
+                <p>Sistema de gestión de campañas, contactos y llamadas.</p>
+                
+                <div class="cards">
+                    <div class="card">
+                        <h3>Campañas</h3>
+                        <p>Gestiona tus campañas de llamadas</p>
+                        <button onclick="loadCampaigns()">Ver Campañas</button>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Contactos</h3>
+                        <p>Administra tu base de contactos</p>
+                        <button onclick="loadContacts()">Ver Contactos</button>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Llamadas</h3>
+                        <p>Historial de llamadas realizadas</p>
+                        <button onclick="loadCalls()">Ver Llamadas</button>
+                    </div>
+                </div>
+                
+                <div id="data-container" style="margin-top: 30px;">
+                    <!-- Los datos se cargarán aquí -->
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <div class="container">
+                <p>&copy; 2025 Dislicores - System Group Global</p>
+            </div>
+        </footer>
+    </div>
+    
+    <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+Listado de rutas de carpetas
+El número de serie del volumen es DD51-C8F0
+C:.
+|   .env.example
+|   .gitignore
+|   ARCHITECTURE.md
+|   estructura.txt
+|   JSON API GAIL.json
+|   main.py
+|   QUICKSTART.md
+|   README.md
+|   requirements.txt
+|   test_api.py
+|   
+\---app
+    |   config.py
+    |   __init__.py
+    |   
+    +---api
+    |       calls.py
+    |       campaigns.py
+    |       contacts.py
+    |       contact_lists.py
+    |       models.py
+    |       nose_api.py.old
+    |       scripts.py
+    |       __init__.py
+    |       
+    +---bll
+    |       calls_bll.py
+    |       campaigns_bll.py
+    |       contacts_bll.py
+    |       contact_lists_bll.py
+    |       scripts_bll.py
+    |       __init__.py
+    |       
+    \---dal
+            calls_dal.py
+            campaigns_dal.py
+            contacts_dal.py
+            contact_lists_dal.py
+            external_api_client.py
+            scripts_dal.py
+            __init__.py
+            

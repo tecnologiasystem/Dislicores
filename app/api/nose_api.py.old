@@ -1,0 +1,1225 @@
+from sys import prefix
+from fastapi import APIRouter
+from pydantic import BaseModel
+from typing import List, Optional
+
+# Importación de BLL
+from app.bll.llamadas_bll import LlamadasBLL
+from app.bll.campaigns_bll import CampaignsBLL
+from app.bll.campaigns1_bll import Campaigns1BLL
+
+
+# ============================
+#           LLAMADAS
+# ============================
+
+router_llamadas = APIRouter(
+    prefix="/llamadas",
+    tags=["Llamadas"]
+)
+
+class CallRequest(BaseModel):
+    to: str
+    name: str
+    preRecorded: bool
+    scriptId: str
+    externalId: str | None = None
+
+class ReceiveRequest(BaseModel):
+    callId: str
+    status: str
+    duration: int | None = None
+
+
+@router_llamadas.post("/enviar")
+def enviar_llamada(data: CallRequest):
+    return LlamadasBLL.enviar_llamada(
+        to=data.to,
+        name=data.name,
+        preRecorded=data.preRecorded,
+        scriptId=data.scriptId,
+        externalId=data.externalId
+    )
+
+
+@router_llamadas.post("/recibir")
+def recibir_llamada(data: ReceiveRequest):
+    return LlamadasBLL.recibir_llamada(
+        callId=data.callId,
+        status=data.status,
+        duration=data.duration,
+    )
+
+
+
+# ============================
+#         CAMPAIGNS
+# ============================
+
+router_campaigns = APIRouter(
+    prefix="/campaigns",
+    tags=["Campaigns"]
+)
+
+class Campaign(BaseModel):
+    id: str
+    name: str
+    description: str | None = None
+
+@router_campaigns.get("/", response_model=List[Campaign])
+def obtener_campaigns():
+    return CampaignsBLL.obtener_campaigns()
+
+
+# ============================
+#         CAMPAIGNS1
+# ============================
+
+router = APIRouter(prefix="/Av1/compaigns", tags=["compaigns"])
+
+class CampaignRequest(BaseModel):
+    name: str
+    description: str
+    sequences: list
+    redialingRules: str
+    contactLists: list
+@router.post("/crear")
+def crear_campaign1(data: CampaignRequest):
+    return CampaignsBLL.crear_campaign(data)
+
+# ==================================
+#         CAMPAIGNS BY-SEQUENCE ID
+# ==================================
+
+routher =APIRouter(prefix="/v1/compaigns/by-sequence/{id}", tags=[compaigns by-sequence {id}] )
+ 
+class compaign2(BaseModel):
+    id: str
+    name: str
+    description: str | None = None
+
+
+@router.get("/", response_model=List[Campaign])
+def obtener_campaigns2():
+    """
+    Llama al BLL para obtener la lista de campañas.
+    """
+    return CampaignsBLL.obtener_campaigns2()
+ # ==================================
+#         CAMPAIGNS ID
+# ==================================
+
+routher =APIRouter(prefix="/v1/compaigns/{id}", tags=["compaigns {id}"] )
+
+class compaign3(BaseModel):
+    id: str
+    name: str
+    description: str | None = None
+
+
+@router.get("/", response_model=List[Campaign])
+def obtener_campaigns3():
+    return CampaignsBLL.obtener_campaigns3()
+
+ # ==================================
+#         CAMPAIGNS ID1
+# ==================================
+
+routher =APIRouter(prefix="/v1/compaigns/{id}", tags=["compaigns {id}"])
+class CampaignCreate(BaseModel):
+    name: str
+    description: Optional[str] = None
+    sequences: List[dict]
+    redialingRules: str
+    contactLists: List[dict]
+
+@router.post("/crear")
+def crear_campaign(data: CampaignCreate):
+    return CampaignsBLL.crear_campaign(
+        name=data.name,
+        description=data.description,
+        sequences=data.sequences,
+        redialingRules=data.redialingRules,
+        contactLists=data.contactLists
+    )
+ # ==================================
+#         CAMPAIGNS ID id-start
+# ==================================
+routher =APIRouter(prefix="/v1/compaigns/{id}/start", tags=["compaigns {id} start"])
+
+class CampaignCreateRequest(BaseModel):
+    name: str
+    description: str
+    sequences: List[dict]
+    redialingRules: str
+    contactLists: List[dict]
+
+    @router.post("/crear")
+def crear_campaign1(data: CampaignCreate):
+    return CampaignsBLL.crear_campaign1(
+        name=data.name,
+        description=data.description,
+        sequences=data.sequences,
+        redialingRules=data.redialingRules,
+        contactLists=data.contactLists
+    )
+ # ==================================
+#         CAMPAIGNS ID id-stop
+# ==================================
+router =APIRouter(prefix="/v1/compaigns/{id}/stop", tags=["compaigns {id}stop"])
+
+class CampaignCreate(BaseModel):
+    name: str
+    description: str
+    sequences: list
+    redialingRules: str
+    contactLists: list
+
+    @router.post("/crear")
+def crear_campaign2(data: CampaignCreate):
+    return CampaignsBLL.crear_campaign2(
+        name=data.name,
+        description=data.description,
+        sequences=data.sequences,
+        redialingRules=data.redialingRules,
+        contactLists=data.contactLists
+    )
+
+# ==================================
+#         CAMPAIGNS ID id-archive
+# ==================================
+
+router =APIRouter (prefix=("/v1/compaigns/{id}/archive"))
+class CampaignCreate(BaseModel):
+    name: str
+    description: str
+    sequences: list
+    redialingRules: str
+    contactLists: list
+
+    @router.post("/crear")
+def crear_campaign3(data: CampaignCreate):
+    return CampaignsBLL.crear_campaign3(
+        name=data.name,
+        description=data.description,
+        sequences=data.sequences,
+        redialingRules=data.redialingRules,
+        contactLists=data.contactLists
+
+
+    )
+
+# ==================================
+#         CAMPAIGNS ID id-restore
+# ==================================
+
+router =APIRouter(prefix="/v1=/compaigns/{id}/restore", tagas=["compaigns {id} restore"])
+
+class Campaign4(BaseModel):
+    id: UUID
+    name: str
+    description: Optional[str] = None
+    status: Optional[str] = None
+    sequences: Optional[List[Dict]] = []
+    redialingRules: Optional[str] = None
+    contactLists: Optional[List[Dict]] = []
+    createdAt: Optional[str] = None
+
+
+@app.post("/campaigns", response_model=Campaign)
+def create_campaign4(campaign: Campaign):
+    return campaign
+
+# ==================================
+#         CAMPAIGNS ID id-contacts
+# ==================================
+
+router= APIRouter(prefix="/v1/compaigns/{id}/contacts", tags=["compaigns {id} contacts"])
+
+class ContactRequest5(BaseModel):
+    contactId: str
+
+@router.post("/procesar-contacto")
+def procesar_contacto5(data: ContactRequest5):
+    return CampaignsBLL.procesar_contacto5(
+        contactId=data.contactId)
+
+# ============================================
+#         CAMPAIGNS ID id-contacts/bulk_add
+# =============================================
+
+router= APIRouter("/v1/compaigns/{id}/contacts/bulk_add", tags=["compaigns {id} contact bulk_add"])
+
+class ContactItem6(BaseModel):
+    contactId: str
+
+    @router.post("/procesar-multiple/{id}")
+def procesar_multiple(id: str, data: list[ContactItem]):
+    return CampaignsBLL.procesar_multiple(
+        id=id,
+        contacts=data
+    )
+# ============================================
+#         CAMPAIGNS ID id-touchpoints
+# =============================================
+
+router= APIRouter("/v1/compaigns/{id}/touchpoints", tags=["compaigns {id} touchpoints"])
+
+class Touchpoint(BaseModel):
+    touchpointId: str
+    contactId: str
+    contactFirstName: str
+    contactLastName: str
+    phoneNumber: str
+    externalId: str
+    outreachId: str
+    timezone: str
+    type: str
+    outcome: str
+    publishedAt: str
+    finishedAt: str
+    duration: int
+
+    
+@router.get("/listar/{id}")
+def listar_touchpoints(
+    id: str,
+    includeTranscripts: bool = False,
+    after: str | None = None,
+    before: str | None = None,
+    limit: int = 50,
+    page: int = 1,
+    size: int = 50
+):
+    return TouchpointsBLL.listar_touchpoints(
+        id=id,
+        includeTranscripts=includeTranscripts,
+        after=after,
+        before=before,
+        limit=limit,
+        page=page,
+        size=size
+    )
+# ======================================================
+#         CAMPAIGNS ID id-touchpoints/touchpointsID
+# ==================================================
+
+router= APIRouter("v1/compaigns/{id}/touchpoints/{touhpointsID}", tags=["compaigns {id} touchpoints {touchpointsID}"])
+
+class TouchpointDetail(BaseModel):
+    touchpointId: str
+    contactId: str
+    contactFirstName: str
+    contactLastName: str
+    phoneNumber: str
+    externalId: str
+    outreachId: str
+    timezone: str
+    type: str
+    outcome: str
+    publishedAt: str
+    finishedAt: str
+    duration: int
+    errorMessage: str | None = None
+    message: str | None = None
+
+    @router.get("/detalle/{id}/{touchpointId}")
+def obtener_touchpoint_detalle(
+    id: str,
+    touchpointId: str,
+    includeTranscripts: bool = False
+):
+    return TouchpointDetailBLL.obtener_touchpoint_detalle(
+        id=id,
+        touchpointId=touchpointId,
+        includeTranscripts=includeTranscripts
+    )
+# ======================================================
+#         CAMPAIGNS ID id-contacts/results
+# ==================================================
+
+router= APIRouter("/v1/compaigns/{id}/contacts/results", tags=["compaigns {id} contacts results"])
+class AssignmentDetail(BaseModel):
+    assignmentId: str
+    assignmentStatus: str
+    contactId: str
+    firstName: str
+    lastName: str
+
+    @router.get("/assignment/{id}")
+def obtener_assignment(id: str):
+    return AssignmentDetail(
+        assignmentId=id,
+        assignmentStatus="pending",
+        contactId="123e4567-e89b-12d3-a456-426614174000",
+        firstName="Juan",
+        lastName="Pérez",
+        touchpoints=["touchpoint1", "touchpoint2"]
+    )
+# =================================================
+#         CONTACT contact lists
+# =================================================
+
+router= APIRouter("/v1/contacts_lists", tags=["contacts lists"])
+class ContactList(BaseModel):
+    id: str
+    name: str
+    description: str
+    contactCount: int
+
+
+    @router.get("/contact_lists", response_model=List[ContactList])
+def obtener_contact_lists(includeContactCount: bool = Query(False)):
+    return ContactListsBLL.obtener_contact_lists(
+        includeContactCount=includeContactCount
+    )
+
+# =================================================
+#         CONTACT contact lists1
+# =================================================
+
+router=APIRouter("/v1/contacst_lists", tags=["contact lists"])
+
+class ContactList1(BaseModel):
+    id: Optional[str] = None           # Se genera al crear
+    name: str
+    description: str
+    contactCount: Optional[int] = 0 
+
+    @router.post("/contact_lists", response_model=ContactList1)
+def crear_contact_list(data: ContactList1):
+    """
+    Crea una nueva contact list.
+    """
+    return ContactListsBLL7.crear(data=data)
+
+# =================================================
+#         CONTACT contact lists-id
+# ================================================
+router= APIRouter("/v1/contact_lists/{id}", tags=["contact lists {id}"])
+
+class ContactList(BaseModel):
+    id: str
+    name: str
+    description: str
+    contactCount: Optional[int] = 0
+
+@router.get("/contact_lists/{id}", response_model=ContactList)
+def obtener_contact_list(id: str):
+    """
+    Obtiene una contact list por ID
+    """
+    return ContactListsBLL6.obtener_por_id(id=id)
+
+# =================================================
+#         CONTACT contact lists-id
+# ================================================
+ router= APIRouter("v1/contact_lists/{id}", tags=["contact lists {id}"])
+class ContactList(BaseModel):
+    id: Optional[str] = None
+    name: str
+    description: str
+    contactCount: Optional[int] = 0
+
+    @router.put("/contact_lists/{id}", response_model=ContactList)
+def actualizar_contact_list(id: str, data: ContactList):
+    """
+    Actualiza una contact list existente
+    """
+    return ContactListsBLL5.actualizar(
+        id=id,
+        data=data
+    )
+# =================================================
+#         CONTACT contact lists-id-archive
+# ================================================
+
+router= APIRouter("/v1/contact_lists/{id}/archive", tags=["contact lists {id} archive"])
+class ContactList2(BaseModel):
+    id: str
+    name: str
+    description: str
+    contactCount: Optional[int] = 0
+
+    @router.post("/contact_lists/{id}", response_model=ContactList)
+def procesar_contact_list(id: str):
+    """
+    Procesa o devuelve la contact list por ID
+    """
+    return ContactListsBLL4.procesar(id=id)
+# =================================================
+#         CONTACT contact lists-id-restore
+# ================================================
+
+router= APIRouter("/v1/contact_lists/{id}/restore", tags=[contact lists {id} restore])
+class ContactList(BaseModel):
+    id: str
+    name: str
+    description: str
+    contactCount: Optional[int] = 0
+
+    @router.post("/contact_lists/{id}", response_model=ContactList)
+def procesar_contact_list(id: str):
+    """
+    Procesa o devuelve la contact list por ID
+    """
+    return ContactListsBLL3.procesar(id=id)
+
+# =================================================
+#         CONTACT contact lists-id-contacts
+# ================================================
+router= APIRouter("/v1/contact_lists/{id/contacts", tags=["contact lists {id} contacts"])
+class Contact(BaseModel):
+    id: str
+    status: str
+    firstName: str
+    lastName: str
+    emails: List[str]
+    phoneNumbers: List[Dict[str, str]]  # number y type
+    businessName: Optional[str] = None
+    source: Optional[str] = None
+    additionalData: Optional[Dict[str, str]] = None
+    contactListIds: Optional[List[str]] = None
+
+
+@router.get("/contacts/{id}", response_model=List[Contact])
+def obtener_contacts_por_list(id: str):
+    """
+    Obtiene todos los contactos de una lista específica por ID
+    """
+    return ContactsBLL.obtener_por_list_id(id=id)
+
+# =================================================
+#         CONTACT contact lists-id-add
+# ================================================
+router= APIRouter("/v1/contact_lists/{id}/add", tags=["contact list {id} add"])
+class ContactIds(BaseModel):
+    contactIds: List[str]
+
+
+@router.post("/contact_lists/{id}/procesar-contactos")
+def procesar_contactos(id: str, data: ContactIds):
+    """
+    Procesa los contactos indicados de una lista específica
+    """
+    return ContactListsBLL1.procesar_contactos(
+        id=id,
+        contacts=data.contactIds
+    )
+# =================================================
+#         CONTACT contact lists-id-remove
+# ================================================
+router= APIRouter("/v1/contact_lists/{id}/remove", tags=["contact list {id} remove"])
+
+class ContactIds(BaseModel):
+    contactIds: List[str]
+
+
+@router.post("/contact_lists/{id}/procesar-contactos")
+def procesar_contactos(id: str, data: ContactIds):
+    """
+    Procesa los contactos indicados de una lista específica
+    """
+    return ContactListsBLL2.procesar_contactos(
+        id=id,
+        contact_ids=data.contactIds
+    )
+
+# =================================================
+#                     CONTACTS
+# ================================================
+
+router= APIRouter ( prefix="/v1/contacts", tags=["contacts"])
+class Contact(BaseModel):
+    id: str
+    status: str
+    firstName: str
+    lastName: str
+    emails: List[str]
+    phoneNumbers: List[Dict[str, str]]  # number y type
+    businessName: Optional[str] = None
+    source: Optional[str] = None
+    additionalData: Optional[Dict[str, str]] = None
+    contactListIds: Optional[List[str]] = None
+
+    @router.get("/contacts", response_model=List[Contact])
+def obtener_contacts(
+    search: Optional[str] = Query(None),
+    after: Optional[str] = Query(None),
+    before: Optional[str] = Query(None),
+    limit: int = Query(50)
+):
+    """
+    Obtiene contactos con filtros opcionales
+    """
+    return ContactsBLL.obtener(
+        search=search,
+        after=after,
+        before=before,
+        limit=limit
+    )
+
+# =================================================
+#             CONTACT1
+# ================================================
+
+router= APIRouter (prefix="/v1/contacts", tags=["contacts"])
+class Contact(BaseModel):
+    id: Optional[str] = None
+    status: Optional[str] = None
+    firstName: str
+    lastName: str
+    emails: List[str]
+    phoneNumbers: List[Dict[str, str]]  # number y type
+    businessName: Optional[str] = None
+    source: Optional[str] = None
+    additionalData: Optional[Dict[str, str]] = None
+    contactListIds: Optional[List[str]] = None
+
+    @router.post("/contacts", response_model=Contact)
+def crear_contacto(data: Contact):
+    """
+    Crea un nuevo contacto
+    """
+    return ContactsBLL1.crear(data=data)
+# =================================================
+#             CONTACTS ID
+# ================================================
+router= APIRouter (prefix="/v1/contacts/{id}" tags=["contacts {id}"])
+class Contact(BaseModel):
+    id: str
+    status: Optional[str] = None
+    firstName: str
+    lastName: str
+    emails: List[str]
+    phoneNumbers: List[Dict[str, str]]  # number y type
+    businessName: Optional[str] = None
+    source: Optional[str] = None
+    additionalData: Optional[Dict[str, str]] = None
+    contactListIds: Optional[List[str]] = None
+
+
+@router.get("/contacts/{id}", response_model=Contact)
+def obtener_contacto(id: str):
+    """
+    Obtiene un contacto específico por ID
+    """
+    return ContactsBLL2.obtener_por_id(id=id)
+# =================================================
+#             CONTACTS ID
+# ================================================
+router = APIRouter(prefix="/v1/contacts/{id}", tags=["contacts {id}"])
+
+class Contact1(BaseModel):
+    id: Optional[str] = None
+    status: Optional[str] = None
+    firstName: str
+    lastName: str
+    emails: List[str]
+    phoneNumbers: List[Dict[str, str]]  # number y type
+    businessName: Optional[str] = None
+    source: Optional[str] = None
+    additionalData: Optional[Dict[str, str]] = None
+    contactListIds: Optional[List[str]] = None
+
+
+@router.put("/contacts/{id}", response_model=Contact)
+def actualizar_contacto(id: str, data: Contact):
+    """
+    Actualiza un contacto existente
+    """
+    return ContactsBLL3actualizar(
+        id=id,
+        data=data
+    )
+
+# =================================================
+#             CONTACTS bulk_add
+# ================================================
+router=APIRouter(prefix="/v1/contacts/bulk_add", tags=["contacts bulk_add"])
+class Contact(BaseModel):
+    id: Optional[str] = None
+    status: Optional[str] = None
+    firstName: str
+    lastName: str
+    emails: List[str]
+    phoneNumbers: List[Dict[str, str]]  # number y type
+    businessName: Optional[str] = None
+    source: Optional[str] = None
+    additionalData: Optional[Dict[str, str]] = None
+    contactListIds: Optional[List[str]] = None
+    # Campos para batch
+    succeeded: Optional[int] = None
+    failed: Optional[int] = None
+    results: Optional[List[Dict]] = None
+
+# ----- Endpoint POST simple -----
+@router.post("/contacts/multiple", response_model=Contact)
+def procesar_multiple_contacts(data: List[Contact]):
+    """
+    Procesa múltiples contactos a la vez
+    """
+    return ContactsBLL4.procesar_multiple(data=data)
+
+# =================================================
+#             CONTACTS-id-archive
+# ================================================
+class Contact(BaseModel):
+    id: str
+    status: Optional[str] = None
+    firstName: str
+    lastName: str
+    emails: List[str]
+    phoneNumbers: List[Dict[str, str]]  # number y type
+    businessName: Optional[str] = None
+    source: Optional[str] = None
+    additionalData: Optional[Dict[str, str]] = None
+    contactListIds: Optional[List[str]] = None
+
+
+@router.post("", response_model=Contact)
+def archivar_contacto(id: str):
+    """
+    Archiva un contacto específico por ID
+    """
+    return ContactsBLL6.archivar(id=id)
+# =================================================
+#             CONTACTS variable_fields
+# ================================================
+router = APIRouter(prefix="/v1/contacts/variable_fields", tags=["contacts variable_fields"])
+class ErrorItem(BaseModel):
+    status: str
+    title: str
+    detail: str
+    code: str
+
+@router.get("", response_model=List[str])
+def obtener_strings():
+    """
+    Devuelve un arreglo de strings
+    """
+    return SomeBLL.obtener_strings()
+
+# =================================================
+#             CONVERSATIONS
+# ================================================
+router= APIRouter(prefix="/v1/conversations", tags=["conversations"]) 
+class Conversation(BaseModel):
+    # Campos de cada conversación
+    type: Optional[str] = None
+    id: Optional[str] = None
+    name: Optional[str] = None
+    assistantId: Optional[str] = None
+    createdAt: Optional[str] = None
+    lastModifiedAt: Optional[str] = None
+    isArchived: Optional[bool] = None
+    userKey: Optional[str] = None
+    userId: Optional[str] = None
+    phoneNumber: Optional[Dict[str, Dict[str, str]]] = None
+    metadata: Optional[Dict[str, str]] = None
+
+    # Campos de paginación / lista
+    data: Optional[List["Conversation"]] = None  # lista de conversaciones
+    total: Optional[int] = None
+    page: Optional[int] = None
+    size: Optional[int] = None
+    pages: Optional[int] = None
+
+Conversation.update_forward_refs()  # necesario para referencia recursiva en "data"
+
+# ----- Endpoint GET -----
+@router.get("", response_model=Conversation)
+def listar_conversaciones(
+    search: Optional[str] = None,
+    type: Optional[str] = Query(None, description="Available values: chat, sms, gpt, whats_app"),
+    userId: Optional[str] = None,
+    includeArchived: bool = False,
+    after: Optional[str] = None,
+    before: Optional[str] = None,
+    limit: int = 50,
+    page: Optional[int] = None,
+    size: Optional[int] = None
+):
+    """
+    Lista conversaciones con filtros y paginación usando una sola clase
+    """
+    return ConversationsBLL.listar(
+        search=search,
+        type=type,
+        userId=userId,
+        includeArchived=includeArchived,
+        after=after,
+        before=before,
+        limit=limit,
+        page=page,
+        size=size
+    )
+# =================================================
+#             CONVERSATIONS CONVERSATIONS ID
+# ===============================================
+router= APIRouter(prefix="/v1/conversations/{conversations id}", tags=["conversations {conversations id}"])
+class Conversation(BaseModel):
+    type: Optional[str] = None
+    id: str
+    name: Optional[str] = None
+    assistantId: Optional[str] = None
+    createdAt: Optional[str] = None
+    lastModifiedAt: Optional[str] = None
+    isArchived: Optional[bool] = None
+    userKey: Optional[str] = None
+    metadata: Optional[Dict[str, str]] = None
+
+# ----- Endpoint GET por ID -----
+@router.get("/{conversationId}", response_model=Conversation)
+def obtener_conversacion(
+    conversationId: str,
+    includeArchived: bool = False
+):
+    """
+    Obtiene una conversación específica por ID
+    """
+    return ConversationsBLL.obtener_por_id(
+        conversationId=conversationId,
+        includeArchived=includeArchived
+    )
+# =================================================
+#             CONVERSATIONS CONVERSATIONS ID-MESSAGES
+# ===============================================
+router= APIRouter(prefix="/v1/conversations/{conversations id}/messages", tags=["conversations {conversations id} messages "])
+class ConversationContentSingleClass(BaseModel):
+    # Información principal de la conversación
+    id: str
+    role: str
+    timestamp: str
+    author: str
+    
+    # Contenido: lista de diccionarios para incluir todos los tipos
+    contents: List[Dict] = []
+    
+    # Paginación
+    total: Optional[int] = 0
+    page: Optional[int] = 0
+    size: Optional[int] = 0
+    pages: Optional[int] = 0
+
+@router.get("/{conversationId}/contents", response_model=ConversationContentSingleClass)
+def obtener_contenidos_conversacion(
+    conversationId: str,
+    includeArchived: bool = False,
+    after: Optional[str] = None,
+    before: Optional[str] = None,
+    limit: int = 50,
+    page: Optional[int] = None,
+    size: Optional[int] = None
+):
+    """
+    Obtiene los contenidos de una conversación por ID usando una sola clase.
+    """
+    return ConversationsBLL.obtener_contenidos(
+        conversationId=conversationId,
+        includeArchived=includeArchived,
+        after=after,
+        before=before,
+        limit=limit,
+        page=page,
+        size=size
+    )
+# =================================================
+#    DATAEXTRACTION SCRIPT SCRIPTID
+# ===============================================
+
+rouer = APIRouter(prefix="/v1/data_extraction/script/{sriptId}", tags=["data_extraction script {scriptId}"])
+
+class ScriptField(BaseModel):
+    id: str
+    isActive: bool
+    name: str
+    description: str
+    type: str
+    isRequired: bool
+    format: str
+    pattern: str
+    enum: Optional[List[str]] = None
+    minimum: Optional[int] = None
+    maximum: Optional[int] = None
+
+ @router.get("/{scriptId}", response_model=List[ScriptField])
+def obtener_script(scriptId: str):
+    """
+    Obtiene los campos de un script específico
+    """
+    return ScriptBLL.obtener_por_id(scriptId)      
+
+# =================================================
+#    DATAEXTRACTION SCRIPT SCRIPTID
+# ===============================================
+
+rouer = APIRouter(prefix="/v1/data_extraction/script/{sriptId}", tags=["data_extraction script {scriptId}"])
+
+class ScriptField(BaseModel):
+    id: str
+    isActive: bool
+    name: str
+    description: str
+    type: str
+    isRequired: bool
+    format: str
+    pattern: str
+    enum: Optional[List[str]] = None
+    minimum: Optional[int] = None
+    maximum: Optional[int] = None
+@router.post("/", response_model=ScriptField)
+def crear_script(data: ScriptField):
+    """
+    Crea un nuevo script
+    """
+    return ScriptBLL.crear(data)
+
+# =================================================
+#    DATAEXTRACTION SCRIPT FIELDID
+# ===============================================
+router = APIRouter(prefix="/v1/data_extraction/script/{scriptId/{fieldId}", tags =["data_extraction script {scriptId}{fieldId}" ])
+@router.put("/{scriptId}", response_model=ScriptField)
+def actualizar_script(scriptId: str, data: ScriptUpdate):
+    """
+    Actualiza un script existente
+    """
+    return ScriptBLL.actualizar(scriptId, data)
+# =================================================
+#    DATAEXTRACTION SCRIPT FIELDID
+# ===============================================
+router = APIRouter(prefix="/v1/data_extraction/script/{scriptId/{fieldId}", tags =["data_extraction script {scriptId}{fieldId}" ])
+@router.put("/{scriptId}", response_model=ScriptField)
+def actualizar_script(scriptId: str, data: ScriptUpdate):
+    """
+    Actualiza un script existente
+    """
+    return ScriptBLL.actualizar(scriptId, data)
+
+# =================================================
+#    ORG
+# =====================================
+
+router = APIRouter(prefix="/v1/org", tags =["org"] )
+
+class Account(BaseModel):
+    id: str
+    name: str
+    twilioPhoneNumber: str
+    verifiedPhoneNumber: str
+    voiceSettings: dict       # voice, voiceProvider, country, languages
+    localization: str
+    operationSchedule: dict   # timeZone, businessSchedule, outboundSchedule
+    isDemo: bool
+    subscriptionStatus: str
+    stripeId: Optional[str] = None
+    salesforceId: Optional[str] = None
+    accountOwner: dict        # firstName, lastName, email, phoneNumber, extension
+    address: dict             # addressLine1, addressLine2, city, state, zipCode
+    faqs: List[dict]          # id, question, answer
+    alternatePhoneNumbers: List[dict]  # value, areaCode, countryCode
+
+@router.get("/accounts/{account_id}", response_model=Account)
+def obtener_account(account_id: str):
+    return AccountBLL.obtener_por_id(account_id)
+
+# =================================================
+#    ORG
+# =====================================
+router = APIRouter(prefix="/v1/org", tags =["org"] )
+
+class ExtractionDataPoints(BaseModel):
+    dataPoints: List[dict]  # Cada dict tiene key y extractionDescription
+
+@router.patch("/accounts/{account_id}/extractionDataPoints", response_model=ExtractionDataPoints)
+def actualizar_extraction_data(account_id: str, payload: ExtractionDataPoints):
+    return ExtractionBLL.actualizar_por_account_id(account_id, payload)
+# =================================================
+#    ORG
+# =====================================
+router = APIRouter(prefix="/v1/org", tags =["org"] )
+
+
+class AccountExtraction(BaseModel):
+    # Campos del request
+    extractionDataPoints: Optional[Dict[str, List[Dict[str, str]]]] = None  # {"dataPoints": [{"key":..., "extractionDescription":...}]}
+
+    # Campos del response
+    id: Optional[str] = None
+    name: Optional[str] = None
+    twilioPhoneNumber: Optional[str] = None
+    verifiedPhoneNumber: Optional[str] = None
+    voiceSettings: Optional[Dict[str, any]] = None
+    localization: Optional[str] = None
+    operationSchedule: Optional[Dict[str, any]] = None
+    isDemo: Optional[bool] = None
+    subscriptionStatus: Optional[str] = None
+    stripeId: Optional[str] = None
+    salesforceId: Optional[str] = None
+    accountOwner: Optional[Dict[str, str]] = None
+    address: Optional[Dict[str, str]] = None
+    faqs: Optional[List[Dict[str, str]]] = None
+    alternatePhoneNumbers: Optional[List[Dict[str, any]]] = None
+@router.patch("/accounts/{account_id}/extractionDataPoints", response_model=AccountExtraction)
+def actualizar_extraction_data(account_id: str, payload: AccountExtraction):
+    # Llamar al BLL y devolver los datos actualizados
+    return ExtractionBLL.actualizar_por_account_id(account_id, payload)
+
+# =================================
+#    READLING RUES
+# =================================
+router = APIRouter(prefix="/v1/readling_rules", tags =["readling_rules"] )
+class RedialingRule(BaseModel):
+    id: str
+    status: Optional[str] = None
+    name: Optional[str] = None
+    outreachMaxAttempts: Optional[int] = None
+    outreachMaxAttemptsForNumber: Optional[int] = None
+    outcomes: Optional[List[Dict[str, str]]] = None  # lista de diccionarios
+    systemActions: Optional[Dict[str, List[Dict[str, Optional[str]]]]]
+
+    @router.get("/redialingRules", response_model=List[RedialingRule])
+def get_all_redialing_rules(status: str = Query("active")):
+    return RedialingRulesBLL.obtener_todas(status=status)
+# =================================
+#    READLING RUlES
+# =================================
+router = APIRouter(prefix="/v1/readling_rules", tags =["readling_rules"] )
+class RedialingRuleCreate(BaseModel):
+    outreachMaxAttempts: Optional[int] = 0
+    outreachMaxAttemptsForNumber: Optional[int] = 0
+    name: str
+    outcomes: Optional[List[Dict[str, str]]] = None  # lista de diccionarios con 'name' y 'definition'
+    systemActions: Optional[Dict[str, List[Dict[str, Optional[str]]]]] = None
+    @router.post("/redialingRules", response_model=RedialingRuleCreate)
+def create_redialing_rule(rule: RedialingRuleCreate):
+    return RedialingRulesBLL.crear_regla(rule)
+# =================================
+#    READLING RUlES-id
+# =================================
+router = APIRouter(prefix="/v1/readling_rules/{id}", tags =["readling_rules {id}"] )
+class RedialingRule(BaseModel):
+    id: str
+    status: Optional[str] = None
+    name: str
+    outreachMaxAttempts: Optional[int] = 0
+    outreachMaxAttemptsForNumber: Optional[int] = 0
+    outcomes: Optional[List[Dict[str, str]]] = None
+    systemActions: Optional[Dict[str, List[Dict[str, Optional[str]]]]] = None
+    @router.get("/redialingRules/{id}", response_model=RedialingRule)
+def get_redialing_rule(id: str):
+    return RedialingRulesBLL.obtener_por_id(id)
+# =================================
+#    READLING RUlES-id
+# =================================
+
+router = APIRouter(prefix="/v1/readling_rules/{id}", tags =["readling_rules {id}"] )
+class RedialingRuleUpdate(BaseModel):
+    outreachMaxAttempts: Optional[int] = 0
+    outreachMaxAttemptsForNumber: Optional[int] = 0
+    name: str
+    outcomes: Optional[List[Dict[str, str]]] = None
+    systemActions: Optional[Dict[str, List[Dict[str, Optional[str]]]]] = None
+    @router.put("/redialingRules/{id}", response_model=RedialingRuleUpdate)
+def update_redialing_rule(id: str, rule: RedialingRuleUpdate):
+    return RedialingRulesBLL.actualizar(id=id, data=rule)
+# =================================
+#    READLING RUlES-id-atchive
+# =================================
+router = APIRouter(prefix="/v1/readling_rules/{id}/archive", tags =["readling_rules {id} archive"] )
+@router.post("/redialingRules/{id}", response_model=None, responses={400: {"model": ErrorResponse}})
+def post_redialing_rule(id: str):
+    """
+    Ejecuta acción con el ID (crear, activar, etc.).
+    """
+    # Aquí llamarías al BLL
+    return RedialingRulesBLL.crear_o_accion(id=id)
+# =================================
+#    READLING RUlES-id-restore
+# =================================
+router = APIRouter(prefix="/v1/readling_rules/{id} restore", tags =["readling_rules {id} restore"] )
+@router.post("/redialingRules/{id}/restore", response_model=None)
+def restore_redialing_rule(id: str):
+    return RedialingRulesBLL.restore(id=id)
+# =================================
+#    SCRIPTS
+# =================================
+router = APIRouter(prefix="/v1/scripts", tags =["scripts"] )
+class RedialingRule(BaseModel):
+    id: Optional[str] = None
+    type: Optional[str] = None
+    direction: Optional[str] = None
+    name: Optional[str] = None
+    status: Optional[str] = None
+    @router.get("/redialingRules", response_model=list[RedialingRuleItem])
+def get_redialing_rules(direction: str = None, status: str = None):
+    return RedialingRulesBLL.obtener_todos(direction=direction, status=status)
+# =================================
+#    SCRIPTS-SCRIPTID
+# =================================
+router = APIRouter(prefix="/v1/scripts{scriptId}", tags =["scripts{scriptId}"] )
+class Script(BaseModel):
+    id: Optional[str] = None
+    type: Optional[str] = None
+    direction: Optional[str] = None
+    name: Optional[str] = None
+    status: Optional[str] = None
+    subject: Optional[str] = None
+    body: Optional[str] = None
+   @router.get("/scripts/{scriptId}", response_model=Script)
+def get_script(scriptId: str):
+    return ScriptsBLL.obtener(scriptId)
+# =================================
+#    SCRIPTS PHONE-SCRIPTID
+# =================================
+
+router = APIRouter(prefix="/v1/scripts/phone/{scriptId}", tags =["scripts phone {scriptId}"])
+class ScriptCreate(BaseModel):
+    name: Optional[str] = None
+    direction: Optional[str] = None
+    agentName: Optional[str] = None
+    greeting: Optional[str] = None
+    goodbye: Optional[str] = None
+    useCaseAssociations: Optional[List[Any]] = None
+    voicemail: Optional[str] = None
+    voice: Optional[str] = None
+    voiceProvider: Optional[Any] = None
+    giveSurvey: Optional[bool] = None
+    faqs: Optional[List[Any]] = None
+    postCallScripts: Optional[List[Any]] = None
+    knowledgeBase: Optional[Any] = None
+    @router.post("/scripts", response_model=ScriptCreate)
+def crear_script(script: ScriptCreate):
+    return ScriptsBLL.crear(script)
+# =================================
+#    SCRIPTS PHONE-SCRIPTID
+# =================================
+router = APIRouter(prefix="/v1/scripts/phone/{scriptId}", tags =["scripts phone {scriptId}"])
+class ScriptModel(BaseModel):
+    name: Optional[str] = None
+    direction: Optional[str] = None
+    agentName: Optional[str] = None
+    greeting: Optional[str] = None
+    goodbye: Optional[str] = None
+    useCaseAssociations: Optional[Any] = None
+    voicemail: Optional[str] = None
+    voice: Optional[str] = None
+    voiceProvider: Optional[Any] = None
+    giveSurvey: Optional[bool] = None
+    faqs: Optional[Any] = None
+    postCallScripts: Optional[Any] = None
+    knowledgeBase: Optional[Any] = None
+    @router.put("/scripts/{scriptId}", response_model=ScriptModel)
+def update_script(scriptId: str, data: ScriptModel):
+    return ScriptsBLL.actualizar(id=scriptId, data=data)
+# =================================
+#    SCRIPTS PHONE-SCRIPTID-USECASES
+# =================================
+router = APIRouter(prefix="/v1/scripts/phone/{scriptId}/use_cases", tags =["scripts phone {scriptId} use_cases"])
+class ScriptDetailModel(BaseModel):
+    id: Optional[str] = None
+    title: Optional[str] = None
+    description: Optional[str] = None
+    status: Optional[str] = None
+    actions: Optional[Any] = None 
+    @router.get("/scripts/{scriptId}/details", response_model=List[ScriptDetailModel])
+def get_script_details(scriptId: str):
+    return ScriptsBLL.obtener_detalles(scriptId=scriptId)
+# =================================
+#    SCRIPTS PHONE-SCRIPTID-USECASES
+# =================================
+router = APIRouter(prefix="/v1/scripts/phone/{scriptId}/use_cases", tags =["scripts phone {scriptId} use_cases"])
+class ScriptAssociationModel(BaseModel):
+    id: Optional[str] = None
+    order: Optional[int] = None
+    status: Optional[str] = None
+@router.put("/scripts/{scriptId}/associations")
+def update_script_associations(scriptId: str, associations: list[ScriptAssociationModel]):
+    return ScriptsBLL.actualizar_asociaciones(scriptId=scriptId, data=associations)
+# =================================
+#    SCRIPTS BLASTER
+# =================================
+router = APIRouter(prefix="/v1/scripts/blaster", tags =["scripts blaster"])
+class RedialingRuleCreate(BaseModel):
+    name: str
+    direction: str
+    message: str
+    @router.post("/redialingRules", response_model=RedialingRuleCreate)
+def create_redialing_rule(rule: RedialingRuleCreate):
+    return RedialingRulesBLL.crear(data=rule)
+# =================================
+#    SCRIPTS BLASTER-SCRIPTID
+# =================================
+router = APIRouter(prefix="/v1/scripts/blaster/{scriptId}", tags =["scripts blaster {scriptId} "])
+from pydantic import BaseModel
+
+class ScriptUpdate(BaseModel):
+    name: str
+    direction: str
+    message: str
+@router.put("/scripts/{scriptId}", response_model=ScriptUpdate)
+def update_script(scriptId: str, data: ScriptUpdate):
+    return ScriptsBLL.actualizar(id=scriptId, data=data)
+# =================================
+#    SCRIPTS EMAIL
+# =================================
+router = APIRouter(prefix="/v1/scripts/email", tags =["scripts email  "])
+class ScriptCreate(BaseModel):
+    name: str
+    direction: str
+    subject: str
+    body: str
+    @router.post("/scripts/{scriptId}", response_model=ScriptCreate)
+def create_script(scriptId: str, data: ScriptCreate):
+    return ScriptsBLL.crear(id=scriptId, data=data)
+# =================================
+#    SCRIPTS EMAIL-SCRIPTID
+# =================================
+router = APIRouter(prefix="/v1/scripts/email/{scriptId}", tags =["scripts email {scriptId}  "])
+class ScriptMessageUpdate(BaseModel):
+    name: str
+    direction: str
+    subject: str
+    body: str
+    @router.put("/scripts/{scriptId}")
+def update_script(scriptId: str, data: ScriptMessageUpdate):
+    # Aquí puedes llamar a tu BLL: ScriptsBLL.actualizar(scriptId, data)
+    return {
+        "scriptId": scriptId,
+        "updated": data
+    }
+# =================================
+#    SCRIPTS TEXT
+# =================================
+router = APIRouter(prefix="/v1/scripts/text", tags =["scripts text "])
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
